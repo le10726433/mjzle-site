@@ -50,16 +50,40 @@ def test_first_project_has_no_prev(built_site):
     assert s.select_one(".pager a.next")["href"] == "/personal-projects/custom-k40-50w-laser-cutter/"
 
 
+KNOWN_PERSONAL = [
+    "/personal-projects/custom-faux-neon-signs/",
+    "/personal-projects/custom-k40-50w-laser-cutter/",
+    "/personal-projects/v1-engineering-lowrider-2-cnc/",
+    "/personal-projects/drones-are-cool/",
+    "/personal-projects/the-fish-releaser/",
+]
+
+
+def tile_hrefs(site, section):
+    return [a["href"] for a in soup(site, section).select(".tiles a[href]")]
+
+
+def is_subsequence(sub, seq):
+    it = iter(seq)
+    return all(x in it for x in sub)
+
+
 def test_section_tiles_in_order(built_site):
-    s = soup(built_site, "personal-projects")
-    hrefs = [a["href"] for a in s.select(".tiles a[href]")]
-    assert hrefs == [
-        "/personal-projects/custom-faux-neon-signs/",
-        "/personal-projects/custom-k40-50w-laser-cutter/",
-        "/personal-projects/v1-engineering-lowrider-2-cnc/",
-        "/personal-projects/drones-are-cool/",
-        "/personal-projects/the-fish-releaser/",
-    ]
+    assert is_subsequence(KNOWN_PERSONAL, tile_hrefs(built_site, "personal-projects"))
+
+
+def test_new_project_tile_does_not_break_order(owner_edit_site):
+    hrefs = tile_hrefs(owner_edit_site, "personal-projects")
+    assert is_subsequence(KNOWN_PERSONAL, hrefs)
+    assert hrefs[-1] == "/personal-projects/new-thing/"  # weight 6 sorts last
+
+
+@pytest.mark.parametrize("section", ["portfolio", "personal-projects"])
+def test_tile_thumbnails_are_small(built_site, section):
+    imgs = soup(built_site, section).select(".tiles img")
+    assert imgs
+    for img in imgs:
+        assert int(img["width"]) <= 800, img
 
 
 def test_no_squarespace_urls(built_site):
@@ -77,13 +101,61 @@ def test_youtube_embedded(built_site):
     assert "youtube" in html(built_site, "personal-projects/drones-are-cool")
 
 
-def test_thumbnails_not_originals(built_site):
-    imgs = soup(built_site, "artwork").select(".gallery img")
-    assert len(imgs) == 33
+def check_artwork_thumbnails(site, at_least):
+    imgs = soup(site, "artwork").select(".gallery img")
+    assert len(imgs) >= at_least
     for img in imgs:
         assert int(img["width"]) <= 800, img
         assert img.get("data-full")
         assert img["src"] != img["data-full"]
+
+
+def test_thumbnails_not_originals(built_site):
+    check_artwork_thumbnails(built_site, 33)
+
+
+def test_added_artwork_keeps_tests_green(owner_edit_site):
+    check_artwork_thumbnails(owner_edit_site, 34)
+
+
+def test_phone_photo_is_upright(owner_edit_site):
+    # 2000x1000 pixels tagged "rotate 90°": displayed portrait, so must be taller than wide
+    img = soup(owner_edit_site, "personal-projects/new-thing").select("a.zoom img")[0]
+    assert int(img["height"]) > int(img["width"]), img
+
+
+def viewer_sizes(site):
+    from PIL import Image
+    for page in site.rglob("*.html"):
+        for img in BeautifulSoup(page.read_text("utf8"), "html.parser").select("img[data-full]"):
+            path = site / unquote(img["data-full"]).lstrip("/")
+            with Image.open(path) as im:
+                yield img["data-full"], im.size
+
+
+def test_viewer_images_are_capped(built_site, owner_edit_site):
+    for site in (built_site, owner_edit_site):
+        too_big = [(u, s) for u, s in viewer_sizes(site) if max(s) > 2400]
+        assert too_big == []
+
+
+def raw_markdown_images(site):
+    """Pages showing literal '![...](...)' text: an image line Markdown couldn't parse."""
+    bad = []
+    for page in site.rglob("*.html"):
+        text = BeautifulSoup(page.read_text("utf8"), "html.parser").get_text()
+        if re.search(r"!\[[^\]]*\]\(", text):
+            bad.append(str(page.parent.relative_to(site)).replace("\\", "/"))
+    return bad
+
+
+def test_no_raw_markdown_images(built_site):
+    assert raw_markdown_images(built_site) == []
+
+
+def test_unparsed_image_line_is_caught(owner_edit_site):
+    # "![](Phone Photo.jpg)" has a space, which Markdown doesn't accept
+    assert raw_markdown_images(owner_edit_site) == ["personal-projects/new-thing"]
 
 
 def internal_refs(site: Path):

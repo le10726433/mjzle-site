@@ -10,7 +10,7 @@
   const show = (i) => {
     index = (i + links.length) % links.length;
     const img = links[index].querySelector("img");
-    view.src = links[index].getAttribute("href");
+    view.src = (img && img.dataset.full) || links[index].getAttribute("href");
     view.alt = img ? img.alt : "";
   };
 

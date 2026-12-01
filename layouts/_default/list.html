@@ -8,7 +8,7 @@
     <a href="{{ .RelPermalink }}">
       {{- $img := or (.Resources.Get (.Params.thumb | default "")) (.Resources.Get (.Params.hero | default "")) }}
       {{- with $img }}
-      {{- $t := .Fill "900x675 Center webp" }}
+      {{- $t := (.Filter images.AutoOrient).Fill "800x600 Center webp" }}
       <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy" decoding="async">
       {{- end }}
       <span class="tile-title">{{ .Title }}</span>

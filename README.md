@@ -30,6 +30,11 @@ builds the site and publishes it, usually within a couple of minutes.
    {{< /gallery >}}
    ```
 
+   - Name photos in lowercase with hyphens and no spaces (`chair-front.jpg`,
+     not `Chair Front.JPG`). A filename with a space won't show on the page;
+     the tests catch it and the deploy stops, naming the page.
+   - Phone photos are fine as they are: sideways ones are turned upright, and
+     big ones are shrunk for the page and the full-size view.
    - `weight` sets the order on the section page and the Previous/Next links
      (lowest first).
    - `thumb` is the photo used for the tile on the section page.

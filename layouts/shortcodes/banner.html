@@ -2,7 +2,9 @@
 {{- $res := .Page.Resources.Get (.Get "src") -}}
 {{- $style := "" -}}
 {{- with $res -}}
-  {{- $bg := cond (gt .Width 1600) (.Resize "1600x webp") (.Process "webp") -}}
+  {{- $res = .Filter images.AutoOrient -}}
+  {{- $bg := $res -}}
+  {{- if gt $res.Width 1600 }}{{ $bg = $res.Resize "1600x webp" }}{{ else }}{{ $bg = $res.Process "webp" }}{{ end -}}
   {{- $style = printf "background-image: url('%s')" $bg.RelPermalink -}}
 {{- end -}}
 <div class="banner"{{ with $style }} style="{{ . | safeCSS }}"{{ end }}>

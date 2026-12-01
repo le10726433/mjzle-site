@@ -1,5 +1,7 @@
-{{- $res := .Page.Resources.Get .Destination -}}
-{{- if $res -}}
+{{- $orig := .Page.Resources.Get .Destination -}}
+{{- if $orig -}}
+  {{- /* Phone photos store rotation in EXIF, which resizing drops: apply it first. */ -}}
+  {{- $res := $orig.Filter images.AutoOrient -}}
   {{- $small := $res -}}
   {{- if gt $res.Width 800 }}{{ $small = $res.Resize "800x webp" }}{{ else }}{{ $small = $res.Process "webp" }}{{ end -}}
   {{- $srcset := printf "%s %dw" $small.RelPermalink $small.Width -}}
@@ -7,7 +9,10 @@
     {{- $large := $res.Resize "1600x webp" -}}
     {{- $srcset = printf "%s, %s %dw" $srcset $large.RelPermalink $large.Width -}}
   {{- end -}}
-<a class="zoom" href="{{ $res.RelPermalink }}"><img src="{{ $small.RelPermalink }}" srcset="{{ $srcset }}" sizes="(min-width: 960px) 900px, 100vw" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ .Text }}" loading="lazy" decoding="async" data-full="{{ $res.RelPermalink }}"></a>
+  {{- /* The viewer shows at most 2400 px; the link still points at the original. */ -}}
+  {{- $full := $orig -}}
+  {{- if or (gt $res.Width 2400) (gt $res.Height 2400) }}{{ $full = $res.Fit "2400x2400" }}{{ end -}}
+<a class="zoom" href="{{ $orig.RelPermalink }}"><img src="{{ $small.RelPermalink }}" srcset="{{ $srcset }}" sizes="(min-width: 960px) 900px, 100vw" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ .Text }}" loading="lazy" decoding="async" data-full="{{ $full.RelPermalink }}"></a>
 {{- else -}}
 <img src="{{ .Destination | safeURL }}" alt="{{ .Text }}" loading="lazy">
 {{- end -}}
