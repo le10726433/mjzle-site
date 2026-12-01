@@ -65,6 +65,6 @@ and open http://localhost:1313. Run the tests with
 
 ## History
 
-The site was moved off Squarespace in December 2026. The design and plan are in
-`docs/superpowers/`. `tools/import_squarespace.py` did the one-time copy of
-the old pages and images, and isn't needed for normal edits.
+The site was moved off Squarespace in December 2026. `tools/import_squarespace.py`
+did the one-time copy of the old pages and images, and isn't needed for normal
+edits.
