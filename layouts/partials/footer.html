@@ -1,0 +1,11 @@
+<footer class="site-footer">
+  {{- with resources.Get "images/monogram.png" }}
+  {{- $m := .Resize "240x webp" }}
+  <img class="monogram" src="{{ $m.RelPermalink }}" width="{{ $m.Width }}" height="{{ $m.Height }}" alt="">
+  {{- end }}
+  <div class="footer-text">
+    <p><strong>{{ site.Params.footerName }}</strong><br>{{ site.Params.footerTitle }}</p>
+    <p><a href="mailto:{{ site.Params.email }}">{{ site.Params.email }}</a><br>{{ site.Params.address }}</p>
+  </div>
+  <a class="icon-link" href="{{ site.Params.instagram }}" aria-label="Instagram" rel="me noopener">{{ partial "instagram.svg" . }}</a>
+</footer>

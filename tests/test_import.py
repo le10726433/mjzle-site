@@ -77,3 +77,48 @@ def test_line_break_inside_paragraph_is_kept():
                        "html.parser").div
     hard_break = "\\" + "\n"  # Markdown hard line break: backslash then newline
     assert block_md(el) == ["Engineer, 2021" + hard_break + "Designer, 2019"]
+
+
+class FakeResponse:
+    def __init__(self, content: bytes, ctype: str):
+        self.content, self.headers = content, {"content-type": ctype}
+
+    def raise_for_status(self):
+        pass
+
+
+class FakeSession:
+    def __init__(self, content: bytes, ctype: str = "image/jpeg"):
+        self.response, self.calls = FakeResponse(content, ctype), []
+
+    def get(self, url, **kwargs):
+        self.calls.append(kwargs)
+        return self.response
+
+
+def test_download_asks_for_original_format_not_webp(tmp_path):
+    from import_squarespace import download
+    s = FakeSession(b"\xff\xd8\xff\xe0 jpeg bytes")
+    ref = ImageRef.from_url("https://images.squarespace-cdn.com/content/v1/x/uuid-1/a.jpg")
+    download(s, ref, tmp_path)
+    accept = s.calls[0]["headers"]["Accept"]
+    assert "image/jpeg" in accept and "webp" not in accept and "avif" not in accept
+
+
+def test_download_rejects_transcoded_webp(tmp_path):
+    import pytest
+    from import_squarespace import download
+    s = FakeSession(b"RIFF\x00\x00\x00\x00WEBPVP8 ", "image/webp")
+    ref = ImageRef.from_url("https://images.squarespace-cdn.com/content/v1/x/uuid-1/a.jpg")
+    with pytest.raises(ValueError, match="webp"):
+        download(s, ref, tmp_path)
+
+
+def test_section_background_becomes_banner():
+    p = parse_page(read_fixture("furniture.html"))
+    body = p.body_md
+    start = body.index('{{< banner src="feather-flock-storm-grey-1.jpg" >}}')
+    end = body.index("{{< /banner >}}")
+    assert start < body.index("# Furniture Designs and Renderings") < end
+    assert "](feather-flock-storm-grey-1.jpg)" not in body  # not also an inline image
+    assert p.images[0].filename == "feather-flock-storm-grey-1.jpg"  # still downloaded

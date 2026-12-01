@@ -195,7 +195,8 @@ def cdn_url(img: Tag) -> str | None:
 def parse_page(html: str) -> Page:
     soup = BeautifulSoup(html, "html.parser")
     main = soup.find("main")
-    items: list[tuple[str, object]] = []  # ("text", str) | ("img", ImageRef) | ("video", id)
+    # ("text", str) | ("img", ImageRef) | ("video", id) | ("banner", ImageRef) | ("banner_end", None)
+    items: list[tuple[str, object]] = []
     seen: set[str] = set()
     tiles: list[Tile] = []
 
@@ -223,8 +224,13 @@ def parse_page(html: str) -> Page:
             for img in sec.find_all("img"):
                 add_img(img)
             continue
-        for img in sec.select(".section-background img"):  # banner/hero images
-            add_img(img)
+        banner = None
+        bg = sec.select_one(".section-background img")
+        url = bg and cdn_url(bg)
+        if url:  # background image: the section's text sits on top of it
+            banner = ImageRef.from_url(url)
+            seen.add(banner.uuid)
+            items.append(("banner", banner))
         for block in sec.select(".sqs-block"):
             cls = block.get("class", [])
             if "html-block" in cls:
@@ -242,9 +248,11 @@ def parse_page(html: str) -> Page:
                 for a in block.select("a[href]"):
                     label = a.get("aria-label") or urlparse(a["href"]).netloc.split(".")[-2].title()
                     items.append(("text", f"[{label}]({a['href']})"))
+        if banner:
+            items.append(("banner_end", None))
 
     return Page(title=page_title(soup), body_md=render_items(items),
-                images=[ref for kind, ref in items if kind == "img"], tiles=tiles,
+                images=[ref for kind, ref in items if kind in ("img", "banner")], tiles=tiles,
                 items=items)
 
 
@@ -264,7 +272,14 @@ def render_items(items: list[tuple[str, object]]) -> str:
             else:
                 out.append(lines[0])
             continue
-        out.append(f"{{{{< youtube {val} >}}}}" if kind == "video" else str(val))
+        if kind == "banner":
+            out.append(f'{{{{< banner src="{val.filename}" >}}}}')
+        elif kind == "banner_end":
+            out.append("{{< /banner >}}")
+        elif kind == "video":
+            out.append(f"{{{{< youtube {val} >}}}}")
+        else:
+            out.append(str(val))
         i += 1
     return "\n\n".join(out) + "\n"
 
@@ -287,9 +302,17 @@ def unique_names(refs: list[ImageRef], taken: set[str]) -> None:
 EXT_BY_TYPE = {"image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp"}
 
 
+# Squarespace's CDN transcodes to WebP/AVIF when the client accepts them, so
+# ask only for the formats originals are uploaded in.
+IMAGE_HEADERS = {"Accept": "image/jpeg,image/png,image/gif;q=0.9,*/*;q=0.1"}
+
+
 def download(session, ref: ImageRef, dest_dir: Path) -> Path:
-    resp = session.get(ref.url, timeout=60)
+    resp = session.get(ref.url, headers=IMAGE_HEADERS, timeout=60)
     resp.raise_for_status()
+    is_webp = resp.content[:4] == b"RIFF" and resp.content[8:12] == b"WEBP"
+    if is_webp and not ref.filename.lower().endswith(".webp"):
+        raise ValueError(f"CDN sent a transcoded webp for {ref.url}")
     if "." not in ref.filename:
         ctype = resp.headers.get("content-type", "").split(";")[0]
         ref.filename += "." + EXT_BY_TYPE.get(ctype, "jpg")

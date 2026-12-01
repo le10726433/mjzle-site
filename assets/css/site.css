@@ -1,0 +1,157 @@
+/* mjzle.com — the same structure and feel as the old Squarespace site, cleaned up. */
+:root {
+  --ink: #111;
+  --muted: #555;
+  --line: #ddd;
+  --paper: #fff;
+  --accent: #1f3b57;
+  --max: 1100px;
+  --prose: 760px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 300 17px/1.65 var(--sans);
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); }
+a:hover { color: var(--ink); }
+
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: #fff; padding: 8px 12px; z-index: 10; }
+.skip:focus { left: 8px; }
+
+/* ---------- header ---------- */
+.site-header {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 20px var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.logo img { width: clamp(220px, 34vw, 420px); }
+.site-header nav { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.menu {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 20px;
+  max-width: 360px;
+}
+.menu a, .icon-link { color: var(--ink); text-decoration: none; font-weight: 400; font-size: 15px; }
+.menu a:hover, .menu a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+.icon-link { display: inline-flex; }
+.button {
+  display: inline-block; padding: 14px 26px;
+  border: 2px solid var(--accent); color: var(--accent);
+  font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap;
+}
+.button:hover { background: var(--accent); color: #fff; }
+
+/* ---------- content ---------- */
+main { max-width: var(--max); margin: 0 auto; padding: 24px var(--gutter) 64px; }
+.prose { max-width: var(--prose); margin: 0 auto; }
+.prose h1, .prose h2, .prose h3, .prose h4 {
+  font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; margin: 1.6em 0 0.5em;
+}
+.prose h1 { font-size: clamp(30px, 5vw, 44px); text-align: center; }
+.prose h2 { font-size: clamp(24px, 3.6vw, 32px); }
+.prose h3 { font-size: 22px; }
+.prose h4 { font-size: 18px; }
+.prose > :first-child { margin-top: 0; }
+.prose strong { font-weight: 700; }
+.prose img { margin: 24px auto; }
+.prose iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; margin: 24px 0; }
+.prose .zoom { display: block; cursor: zoom-in; }
+
+/* galleries: a grid of thumbnails that open the viewer */
+/* galleries: uncropped images in columns (like Squarespace's masonry) */
+.gallery { columns: 3 220px; column-gap: 12px; margin: 28px 0; }
+.gallery p { margin: 0; }
+.gallery .zoom { break-inside: avoid; margin: 0 0 12px; }
+.gallery img { margin: 0; width: 100%; }
+.artwork .prose { max-width: none; }
+.artwork .prose > :not(.gallery) { max-width: var(--prose); margin-left: auto; margin-right: auto; }
+.artwork .gallery { columns: 3 260px; }
+
+/* banner: text on a background image (furniture title, contact photo) */
+.banner {
+  margin: 0 calc(50% - 50vw) 32px; padding: clamp(48px, 10vw, 120px) var(--gutter);
+  background: #111 center / cover no-repeat; color: #fff; text-align: center;
+}
+.banner-text { max-width: var(--prose); margin: 0 auto; }
+.banner-text h1, .banner-text h2, .banner-text h3 { color: #fff; margin: 0.3em 0; text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
+.banner-text a { color: #fff; }
+.prose:has(> .banner:first-child) { margin-top: -24px; }
+
+/* home: text beside the image */
+.home-grid { max-width: var(--max); }
+@media (min-width: 900px) {
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; align-items: start; }
+  .home-grid > * { grid-column: 1; }
+  .home-grid > p:has(> .zoom:only-child) { grid-column: 2; grid-row: 1 / span 20; margin: 0; }
+}
+.home-grid h3:first-child { font-size: 26px; }
+
+/* section landing pages: two-column tiles */
+.section-intro { text-align: center; }
+.tiles {
+  list-style: none; padding: 0; margin: 40px 0 0;
+  display: grid; gap: 40px 32px; grid-template-columns: repeat(2, 1fr);
+}
+.tiles a { display: block; color: var(--ink); text-decoration: none; }
+.tiles img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: opacity .2s; }
+.tiles a:hover img { opacity: .85; }
+.tile-title { display: block; margin-top: 12px; font-weight: 700; font-size: 19px; }
+
+/* project prev / next */
+.pager {
+  max-width: var(--prose); margin: 56px auto 0; padding-top: 24px;
+  border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; gap: 24px;
+}
+.pager a { color: var(--ink); text-decoration: none; font-weight: 700; }
+.pager span { display: block; font-weight: 400; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.pager .next { text-align: right; margin-left: auto; }
+
+/* ---------- footer ---------- */
+.site-footer {
+  max-width: var(--max); margin: 0 auto; padding: 40px var(--gutter) 56px;
+  border-top: 1px solid var(--line);
+  display: flex; align-items: center; gap: 28px; font-size: 15px;
+}
+.site-footer .monogram { width: 96px; }
+.footer-text { display: flex; flex-wrap: wrap; gap: 0 48px; flex: 1; }
+.footer-text p { margin: 0.4em 0; }
+
+/* ---------- viewer ---------- */
+dialog.viewer {
+  border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh;
+  width: 100vw; height: 100vh;
+}
+dialog.viewer[open] { display: flex; align-items: center; justify-content: center; }
+dialog.viewer::backdrop { background: rgba(0, 0, 0, .9); }
+dialog.viewer img { max-width: 92vw; max-height: 88vh; width: auto; height: auto; object-fit: contain; }
+dialog.viewer button {
+  position: absolute; background: none; border: 0; color: #fff; cursor: pointer;
+  font: 300 48px/1 var(--sans); padding: 12px 18px;
+}
+.viewer-close { top: 8px; right: 8px; }
+.viewer-prev { left: 4px; top: 50%; transform: translateY(-50%); }
+.viewer-next { right: 4px; top: 50%; transform: translateY(-50%); }
+
+/* ---------- tablet and phone ---------- */
+@media (max-width: 1000px) {
+  .site-header { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .site-header nav { flex-wrap: wrap; gap: 12px 18px; }
+  .menu { justify-content: flex-start; max-width: none; gap: 6px 16px; }
+}
+@media (max-width: 760px) {
+  .tiles { grid-template-columns: 1fr; }
+  .site-footer { flex-direction: column; align-items: flex-start; }
+}

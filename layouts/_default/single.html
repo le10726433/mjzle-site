@@ -1,1 +1,14 @@
-<!doctype html><title>{{ .Title }}</title>{{ .Content }}
+{{ define "main" }}
+<article class="prose">
+  {{ .Content }}
+</article>
+{{- if and (in (slice "portfolio" "personal-projects") .Section) (not .IsSection) }}
+{{- /* Pages are ordered by weight; Hugo's NextInSection points to the lower weight. */}}
+{{- $prev := .NextInSection }}
+{{- $next := .PrevInSection }}
+<nav class="pager" aria-label="More projects">
+  {{- with $prev }}<a class="prev" href="{{ .RelPermalink }}"><span>Previous</span>{{ .Title }}</a>{{ else }}<span></span>{{ end }}
+  {{- with $next }}<a class="next" href="{{ .RelPermalink }}"><span>Next</span>{{ .Title }}</a>{{ end }}
+</nav>
+{{- end }}
+{{ end }}

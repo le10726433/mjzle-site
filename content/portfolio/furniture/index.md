@@ -5,9 +5,11 @@ hero: "feather-flock-storm-grey-1.jpg"
 thumb: "thumb-straightlegcoffeetable.png"
 ---
 
-![feather flock storm grey 1](feather-flock-storm-grey-1.jpg)
+{{< banner src="feather-flock-storm-grey-1.jpg" >}}
 
 # Furniture Designs and Renderings
+
+{{< /banner >}}
 
 ## Mid Century inspired furniture pieces
 

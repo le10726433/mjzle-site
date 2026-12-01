@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} — {{ site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
+  {{- with resources.Get "images/monogram.png" }}
+  {{- $icon := .Resize "64x png" }}
+  <link rel="icon" type="image/png" href="{{ $icon.RelPermalink }}">
+  {{- end }}
+  {{- $css := resources.Get "css/site.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+</head>
+<body class="{{ if .IsHome }}home{{ else }}{{ .Section | default "page" }} {{ .Kind }}{{ end }}">
+  <a class="skip" href="#content">Skip to content</a>
+  {{ partial "header.html" . }}
+  <main id="content">
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . }}
+  <dialog class="viewer" aria-label="Image viewer">
+    <button class="viewer-close" type="button" aria-label="Close">×</button>
+    <button class="viewer-prev" type="button" aria-label="Previous image">‹</button>
+    <img alt="">
+    <button class="viewer-next" type="button" aria-label="Next image">›</button>
+  </dialog>
+  {{- $js := resources.Get "js/viewer.js" | minify | fingerprint }}
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+</body>
+</html>

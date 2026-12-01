@@ -1,0 +1,10 @@
+{{- /* A section whose text sits on a background image, as on the old site. */ -}}
+{{- $res := .Page.Resources.Get (.Get "src") -}}
+{{- $style := "" -}}
+{{- with $res -}}
+  {{- $bg := cond (gt .Width 1600) (.Resize "1600x webp") (.Process "webp") -}}
+  {{- $style = printf "background-image: url('%s')" $bg.RelPermalink -}}
+{{- end -}}
+<div class="banner"{{ with $style }} style="{{ . | safeCSS }}"{{ end }}>
+  <div class="banner-text">{{ .Inner | .Page.RenderString (dict "display" "block") }}</div>
+</div>

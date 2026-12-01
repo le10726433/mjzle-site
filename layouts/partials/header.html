@@ -1,0 +1,17 @@
+<header class="site-header">
+  <a class="logo" href="{{ "" | relURL }}" aria-label="{{ site.Title }}, home">
+    {{- with resources.Get "images/logo.jpg" }}
+    {{- $l := .Resize "900x webp" }}
+    <img src="{{ $l.RelPermalink }}" width="{{ $l.Width }}" height="{{ $l.Height }}" alt="{{ site.Title }}">
+    {{- end }}
+  </a>
+  <nav aria-label="Main">
+    <ul class="menu">
+      {{- range site.Menus.main }}
+      <li><a href="{{ .URL }}"{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+      {{- end }}
+    </ul>
+    <a class="icon-link" href="{{ site.Params.instagram }}" aria-label="Instagram" rel="me noopener">{{ partial "instagram.svg" . }}</a>
+    <a class="button" href="{{ "contact/" | relURL }}">Contact Me</a>
+  </nav>
+</header>

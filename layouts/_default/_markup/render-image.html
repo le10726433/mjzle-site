@@ -1,0 +1,13 @@
+{{- $res := .Page.Resources.Get .Destination -}}
+{{- if $res -}}
+  {{- $small := $res -}}
+  {{- if gt $res.Width 800 }}{{ $small = $res.Resize "800x webp" }}{{ else }}{{ $small = $res.Process "webp" }}{{ end -}}
+  {{- $srcset := printf "%s %dw" $small.RelPermalink $small.Width -}}
+  {{- if gt $res.Width 1600 -}}
+    {{- $large := $res.Resize "1600x webp" -}}
+    {{- $srcset = printf "%s, %s %dw" $srcset $large.RelPermalink $large.Width -}}
+  {{- end -}}
+<a class="zoom" href="{{ $res.RelPermalink }}"><img src="{{ $small.RelPermalink }}" srcset="{{ $srcset }}" sizes="(min-width: 960px) 900px, 100vw" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ .Text }}" loading="lazy" decoding="async" data-full="{{ $res.RelPermalink }}"></a>
+{{- else -}}
+<img src="{{ .Destination | safeURL }}" alt="{{ .Text }}" loading="lazy">
+{{- end -}}

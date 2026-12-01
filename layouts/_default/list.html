@@ -1,1 +1,19 @@
-<!doctype html><title>{{ .Title }}</title>{{ .Content }}
+{{ define "main" }}
+<div class="prose section-intro">
+  {{ .Content }}
+</div>
+<ul class="tiles">
+  {{- range .Pages.ByWeight }}
+  <li>
+    <a href="{{ .RelPermalink }}">
+      {{- $img := or (.Resources.Get (.Params.thumb | default "")) (.Resources.Get (.Params.hero | default "")) }}
+      {{- with $img }}
+      {{- $t := .Fill "900x675 Center webp" }}
+      <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy" decoding="async">
+      {{- end }}
+      <span class="tile-title">{{ .Title }}</span>
+    </a>
+  </li>
+  {{- end }}
+</ul>
+{{ end }}
