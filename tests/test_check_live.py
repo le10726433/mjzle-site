@@ -26,3 +26,11 @@ def test_page_ok_needs_github_server_and_title():
     assert page_ok(200, {"server": "Squarespace"}, good)[0] is False
     assert page_ok(404, {"server": "GitHub.com"}, good)[0] is False
     assert page_ok(200, {"server": "GitHub.com"}, "<title>Other</title>")[0] is False
+
+
+def test_page_built_for_preview_address_fails():
+    # Built with the github.io sub-path: links and CSS 404 on mjzle.com
+    body = ('<html><head><title>Michael Le</title>'
+            '<link rel="stylesheet" href="/mjzle-site/css/site.min.css"></head></html>')
+    ok, why = page_ok(200, {"server": "GitHub.com"}, body)
+    assert ok is False and "preview" in why

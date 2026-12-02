@@ -48,6 +48,8 @@ def page_ok(status: int, headers: dict, body: str) -> tuple[bool, str]:
         return False, f"HTTP {status}"
     if "github" not in server.lower():
         return False, f"served by {server or 'unknown'}, not GitHub"
+    if '"/mjzle-site/' in body:
+        return False, "built for the preview address (/mjzle-site/ links): rerun the deploy"
     m = re.search(r"<title>(.*?)</title>", body, re.S)
     if not m or not m.group(1).strip().endswith("Michael Le"):
         return False, "unexpected page title"

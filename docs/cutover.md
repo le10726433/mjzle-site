@@ -54,7 +54,10 @@ where things stand. It exits 0 only when everything is on GitHub Pages.
   | CNAME | `www` | le10726433.github.io | DNS only |
 
 - [ ] **Custom domain on the repo** (Claude does this):
-  `gh api -X PUT repos/le10726433/mjzle-site/pages -f cname=mjzle.com`
+  `gh api -X PUT repos/le10726433/mjzle-site/pages -f cname=mjzle.com`,
+  then **rerun the deploy** (`gh workflow run pages.yml`). The site in place
+  until then was built for the preview address, so its links and styles break
+  on mjzle.com.
 - [ ] **Wait for the certificate.** Usually minutes, occasionally an hour or
   two. Until then, visitors may see a certificate warning. Then turn on
   *Enforce HTTPS* (repo Settings → Pages, or Claude via the API).
