@@ -26,10 +26,7 @@ OLD_PATHS = [
     "/contact",
 ]
 
-RESUME_PDF = (
-    "https://docs.google.com/document/d/"
-    "12fpsPhfVp-A-KDXRHf3d8zxYKshoC95KevShh2uwO_g/export?format=pdf"
-)
+RESUME_PDF = "/resume/Michael_Le_CV.pdf"
 
 
 def hugo_exe() -> str:

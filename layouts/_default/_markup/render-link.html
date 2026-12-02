@@ -1,5 +1,8 @@
 {{- $dest := .Destination -}}
-{{- if and (hasPrefix $dest "/") (not (hasPrefix $dest "//")) -}}
+{{- $file := .Page.Resources.Get $dest -}}
+{{- if $file -}}
+  {{- $dest = $file.RelPermalink -}}{{- /* a file in the page's folder, e.g. a PDF */ -}}
+{{- else if and (hasPrefix $dest "/") (not (hasPrefix $dest "//")) -}}
   {{- $dest = relURL (strings.TrimPrefix "/" $dest) -}}
 {{- end -}}
 <a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if hasPrefix .Destination "http" }} rel="noopener"{{ end }}>{{ .Text }}</a>

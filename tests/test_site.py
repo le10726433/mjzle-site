@@ -91,10 +91,25 @@ def test_no_squarespace_urls(built_site):
         assert "squarespace" not in p.read_text("utf8"), p
 
 
-def test_resume_pdf_link(built_site):
-    h = html(built_site, "resume")
-    assert RESUME_PDF in h.replace("&amp;", "&")
-    assert "docs.google.com/viewer" not in h
+def test_resume_links_the_cv_pdf(built_site):
+    s = soup(built_site, "resume")
+    assert RESUME_PDF in [a["href"] for a in s.select("a[href]")]
+    pdf = built_site / RESUME_PDF.lstrip("/")
+    assert pdf.read_bytes()[:5] == b"%PDF-"
+    assert "docs.google.com" not in html(built_site, "resume")
+
+
+def test_resume_shows_current_cv(built_site):
+    text = soup(built_site, "resume").get_text(" ")
+    for expected in ("Michael J. Z. Le", "PhD in Electrical Engineering", "PEER-REVIEWED PUBLICATIONS",
+                     "Mid-Infrared Quantum Cascade Laser-based Structured Illumination Microscope",
+                     "PATENTS", "Steelhead Composites", "NSF I-Corps"):
+        assert expected in text, expected
+
+
+def test_resume_page_leaves_out_phone_and_street(built_site):
+    text = soup(built_site, "resume").get_text(" ")
+    assert "846-1058" not in text and "Yukon" not in text
 
 
 def test_youtube_embedded(built_site):
