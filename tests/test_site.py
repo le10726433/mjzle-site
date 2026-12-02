@@ -196,3 +196,9 @@ def test_internal_links_resolve(tmp_path, base):
     site = build(tmp_path / "out", base)
     bad = [(str(p.relative_to(site)), r) for p, r in internal_refs(site) if not resolves(site, r, base)]
     assert bad == []
+
+
+def test_footer_shows_city_only(built_site):
+    footer = soup(built_site, "/").select_one("footer").get_text(" ")
+    assert "Lakewood, CO" in footer
+    assert "Dakota" not in footer and "80228" not in footer
